@@ -59,8 +59,8 @@ func TestRunScreensStartsDirectlyOnAPuzzle(t *testing.T) {
 	if err := runScreens(feed(KeyQuit), nil, &out, opt); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(StripANSI(out.String()), entries[1].Title) || strings.Contains(out.String(), "solved\r\n") {
-		t.Fatalf("expected to land on %q directly:\n%s", entries[1].Title, out.String())
+	if !strings.Contains(StripANSI(out.String()), "Puzzle 2  ") || strings.Contains(out.String(), "solved\r\n") {
+		t.Fatalf("expected to land on %q directly:\n%s", "Puzzle 2", out.String())
 	}
 }
 

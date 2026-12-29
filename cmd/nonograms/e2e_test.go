@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -49,8 +50,8 @@ func TestShippedPuzzlesPassCheckAndSolveEndToEnd(t *testing.T) {
 func TestListMatchesPuzzlePack(t *testing.T) {
 	_, out, _ := runCLI(t, "-list", progressFlag(t))
 	for _, e := range puzzles.All() {
-		if !strings.Contains(out, e.Slug) || !strings.Contains(out, e.Title) {
-			t.Errorf("-list lacks %s (%s)", e.Title, e.Slug)
+		if !strings.Contains(out, fmt.Sprintf("Puzzle %d ", e.ID)) || strings.Contains(out, e.Title) {
+			t.Errorf("-list lacks puzzle %d or gives away %s", e.ID, e.Title)
 		}
 	}
 }

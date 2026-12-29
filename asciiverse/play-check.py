@@ -40,8 +40,7 @@ def plain(game):
 
 print("--- the options")
 listed, status = ask(program, home, "-list")
-titles = re.findall(r"^\d\d   (\w+) ", listed, re.M)
-assert status == 0 and len(titles) == PUZZLES, listed
+assert status == 0 and re.findall(r"^\d\d   Puzzle (\d+) ", listed, re.M) == [str(n + 1) for n in range(PUZZLES)], listed
 usage, status = ask(program, home, "-h")
 assert status == 0 and "nonograms -puzzle N" in usage and not other_name.search(usage), usage
 text, status = ask(program, home)
@@ -51,18 +50,20 @@ assert "state" not in os.listdir(home), "looking wrote something"
 print(f"--- all puzzles at {COLS}x{ROWS}")
 began = time.time()
 game = Game(program, home, COLS, ROWS)
-for number, title in enumerate(titles, 1):
+for number in range(1, PUZZLES + 1):
+    drawn, _ = ask(program, home, "-solve", str(number))
+    title = drawn.split(" (")[0]
     game.wait("the list", lambda: game.shows(f"{number - 1}/{PUZZLES} solved") and game.shows("q quit"))
     plain(game)
+    assert game.shows(f"Puzzle {number} ") and not game.shows(title), game.lines()
     if number > 1:
         game.key("down")
     game.key("enter")
-    game.wait(title, lambda: game.lines()[0].startswith(title + "  ") and game.shows("q menu"))
+    game.wait(title, lambda: game.lines()[0].startswith(f"Puzzle {number}  ") and game.shows("q menu"))
     plain(game)
     pictures = solutions(*game.clues())
     assert len(pictures) == 1, f"{title}: {len(pictures)} solutions"
     picture = pictures[0]
-    drawn, _ = ask(program, home, "-solve", str(number))
     shape = [[int(line[2 * c:2 * c + 2] == "██") for c in range(len(picture[0]))]
              for line in drawn.split("\n")[2:2 + len(picture)]]
     assert shape == picture, f"{title}: -solve prints another picture\n{drawn}"

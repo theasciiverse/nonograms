@@ -102,6 +102,7 @@ func runScreens(keys <-chan Key, ticks <-chan time.Time, out io.Writer, opt Opti
 		e := opt.Entries[idx]
 		s := NewSession(e.Puzzle, e.Slug, opt.Now)
 		s.Window = opt.Window
+		s.Label = Label(e, opt.Progress)
 		if b, elapsed, ok := opt.Progress.SavedBoard(e.Slug, e.Height(), e.Width()); ok {
 			session.Info("resume", "puzzle", e.Slug)
 			s.Resume(b, elapsed) // a stale board of another shape was already filtered out

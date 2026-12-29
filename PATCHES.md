@@ -27,6 +27,8 @@ pictures, the solver, the hints and the way it plays are upstream's.
   window changes, and a window that is too small says so. Everything fits 60x23.
 - **Rules** (`internal/ui/rules.go`, new): `?` shows the rules and all keys; the
   clock stands still meanwhile.
+- **Titles** (`internal/ui/label.go`, new): the list, the board and `-list` say
+  "Puzzle 6" until it is solved, because the title gives the picture away.
 - **Closed window** (`internal/ui/app.go`, `loop.go`): the board is saved when the
   window is closed or the program is told to end, not only on `q` and Ctrl+C.
 - **Session log** (`internal/ui/log.go`, new): `LOG_LEVEL=info` writes the events

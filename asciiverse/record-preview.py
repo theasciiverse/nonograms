@@ -36,10 +36,10 @@ def mark(name):
     marks[name] = round(time.time() - game.started, 1)
 
 
-def solve(title, order, crosses=()):
+def solve(number, title, order, crosses=()):
     """Draws the rows in this order; crosses are squares marked as empty on the
     way: {after this row: (row, first column, last column)}."""
-    game.wait(title, lambda: game.lines()[0].startswith(title))
+    game.wait(title, lambda: game.lines()[0].startswith(f"Puzzle {number}  "))
     game.cursor = 0, 0
     picture = solutions(*game.clues())[0]
     time.sleep(1.2)
@@ -67,12 +67,12 @@ game.key(*["down"] * 7, pause=0.22)
 time.sleep(0.6)
 game.key(*["down"] * 4, pause=0.15)
 game.key("enter")
-solve("Sailboat", [7, 5, 4, 3, 2, 1, 0, 6, 8, 9], {5: (5, 0, 3)})
+solve(12, "Sailboat", [7, 5, 4, 3, 2, 1, 0, 6, 8, 9], {5: (5, 0, 3)})
 game.wait("the list", lambda: game.shows("8/14 solved"))
 time.sleep(1.2)
 game.key(*["up"] * 3, pause=0.22)
 game.key("enter")
-solve("Cat", [2, 7, 1, 0, 3, 6, 4, 5], {1: (0, 2, 8)})
+solve(9, "Cat", [2, 7, 1, 0, 3, 6, 4, 5], {1: (0, 2, 8)})
 time.sleep(1.2)
 end = time.time() - game.started
 output = [(at, text) for at, text in game.output if at <= end]

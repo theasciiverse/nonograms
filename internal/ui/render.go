@@ -18,6 +18,7 @@ const (
 
 // View is everything needed to draw the playing field.
 type View struct {
+	Label   string // instead of the title, if set
 	Game    *game.Game
 	Elapsed time.Duration
 	// Cursor is drawn, with a crosshair along its row and column, when
@@ -134,7 +135,11 @@ func Board(v View, st Style) string {
 	if v.Compact {
 		blank = ""
 	}
-	fmt.Fprintf(&b, "%s  %dx%d  %s\n%s", st.Bold(p.Title), w, h, game.FormatDuration(v.Elapsed), blank)
+	title := p.Title
+	if v.Label != "" {
+		title = v.Label
+	}
+	fmt.Fprintf(&b, "%s  %dx%d  %s\n%s", st.Bold(title), w, h, game.FormatDuration(v.Elapsed), blank)
 
 	for line := 0; line < maxH; line++ {
 		b.WriteString(strings.Repeat(" ", leftW+1))

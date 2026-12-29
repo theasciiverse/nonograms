@@ -36,7 +36,7 @@ func TestListShowsEveryPuzzle(t *testing.T) {
 	if len(lines) != len(puzzles.All()) {
 		t.Fatalf("%d lines for %d puzzles:\n%s", len(lines), len(puzzles.All()), out)
 	}
-	if !strings.HasPrefix(lines[0], "01") || !strings.Contains(lines[0], "Heart") {
+	if !strings.HasPrefix(lines[0], "01") || !strings.Contains(lines[0], "Puzzle 1 ") {
 		t.Fatalf("first line = %q", lines[0])
 	}
 }

@@ -68,14 +68,14 @@ func (m *Menu) Render(st Style) string {
 	solved := 0
 	titleW := 0
 	for _, e := range m.Entries {
-		titleW = max(titleW, len(e.Title))
+		titleW = max(titleW, len(e.Title), len(Label(e, m.Progress)))
 		if m.Progress.Solved(e.Slug) {
 			solved++
 		}
 	}
 	fmt.Fprintf(&b, "%s  %d/%d solved\n\n", st.Bold("Nonograms"), solved, len(m.Entries))
 	for i, e := range m.Entries {
-		line := fmt.Sprintf("%02d  %-*s  %2dx%-2d  %s", e.ID, titleW, e.Title, e.Width(), e.Height(), m.status(e, st))
+		line := fmt.Sprintf("%02d  %-*s  %2dx%-2d  %s", e.ID, titleW, Label(e, m.Progress), e.Width(), e.Height(), m.status(e, st))
 		if i == m.Cursor {
 			line = "> " + st.Paint(strings.TrimRight(StripANSI(line), " "), Bold, Reverse)
 		} else {

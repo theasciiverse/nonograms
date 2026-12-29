@@ -55,7 +55,7 @@ func TestMenuRenderShowsProgress(t *testing.T) {
 
 	m := &Menu{Entries: entries, Progress: prog}
 	out := m.Render(Style{})
-	for _, want := range []string{"1/3 solved", "01  Heart", "✓ 1:05", "in progress", "> 01"} {
+	for _, want := range []string{"1/3 solved", "01  Heart", "✓ 1:05", "in progress", "> 01", "02  Puzzle 2", "03  Puzzle 3"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("menu lacks %q:\n%s", want, out)
 		}

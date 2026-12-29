@@ -177,7 +177,7 @@ func runList(entries []puzzles.Entry, flagPath string, stdout, stderr io.Writer)
 		if prog.Solved(e.Slug) {
 			mark = "✓"
 		}
-		fmt.Fprintf(&b, "%02d %s %-10s %2dx%-2d  %s\n", e.ID, mark, e.Title, e.Width(), e.Height(), e.Slug)
+		fmt.Fprintf(&b, "%02d %s %-10s %2dx%d\n", e.ID, mark, ui.Label(e, prog), e.Width(), e.Height())
 	}
 	fmt.Fprint(stdout, b.String())
 	return 0

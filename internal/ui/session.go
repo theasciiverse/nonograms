@@ -28,6 +28,7 @@ const helpLine = "arrows/WASD move · space fill · x mark · c clear · v span 
 // respect to the terminal, so the whole session is unit-testable.
 type Session struct {
 	Slug       string
+	Label      string // shown instead of the title until the puzzle is solved
 	Game       *game.Game
 	Timer      *game.Timer
 	Cursor     game.Pos
@@ -229,7 +230,7 @@ func (s *Session) Render(st Style) string {
 			"\n" + st.Dim("press enter to go back to the menu") + "\n")
 	}
 	view := View{
-		Game: s.Game, Elapsed: s.Timer.Elapsed(),
+		Game: s.Game, Label: s.Label, Elapsed: s.Timer.Elapsed(),
 		Cursor: s.Cursor, ShowCursor: true, ShowErrors: s.ShowErrors,
 	}
 	board := Board(view, st)
