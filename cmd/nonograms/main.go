@@ -46,7 +46,7 @@ func run(args []string, stdin *os.File, stdout, stderr io.Writer) int {
 		check    = fs.String("check", "", "validate puzzle `file` and exit")
 		file     = fs.String("file", "", "play the puzzle in `file`")
 		noColor  = fs.Bool("no-color", false, "no colors")
-		progress = fs.String("progress-file", "", "progress `path` (default: $NONOGRAMS_PROGRESS or the user config dir)")
+		progress = fs.String("progress-file", "", "keep progress in this `file` (default: $NONOGRAMS_PROGRESS, or progress.json in the state folder)")
 	)
 	if err := fs.Parse(args); err != nil {
 		if err == flag.ErrHelp {
@@ -130,10 +130,10 @@ func loadForPlay(path string, stderr io.Writer) (*game.Progress, bool) {
 	case errors.Is(err, game.ErrCorrupt):
 		backup, moveErr := game.SetAside(path)
 		if moveErr != nil {
-			fmt.Fprintf(stderr, "nonograms: %v\npicross: cannot move it aside: %v\n", err, moveErr)
+			fmt.Fprintf(stderr, "nonograms: %v\nnonograms: cannot move it aside: %v\n", err, moveErr)
 			return nil, false
 		}
-		fmt.Fprintf(stderr, "nonograms: %v\npicross: kept it as %s, starting with empty progress\n", err, backup)
+		fmt.Fprintf(stderr, "nonograms: %v\nnonograms: kept it as %s, starting with empty progress\n", err, backup)
 	default:
 		fmt.Fprintf(stderr, "nonograms: %v (starting with empty progress)\n", err)
 	}
@@ -145,7 +145,11 @@ func progressPath(flagValue string) (string, error) {
 	if flagValue != "" {
 		return flagValue, nil
 	}
-	return game.DefaultPath()
+	path, err := game.DefaultPath()
+	if err == nil {
+		game.TakeOver(path)
+	}
+	return path, err
 }
 
 func indexOf(entries []puzzles.Entry, id int) (int, bool) {

@@ -7,6 +7,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"runtime"
 	"time"
 
 	"github.com/lazy-ants/picross-cli/internal/nonogram"
@@ -16,6 +17,9 @@ import (
 const EnvProgressFile = "NONOGRAMS_PROGRESS"
 
 const progressVersion = 1
+
+// upstreamDir is the folder of upstream's edition in the user's config folder.
+const upstreamDir = "picross-cli"
 
 // ErrCorrupt marks a progress file that was read but could not be decoded.
 var ErrCorrupt = errors.New("corrupt progress file")
@@ -53,16 +57,58 @@ func NewProgress() *Progress {
 	return &Progress{Version: progressVersion, Puzzles: map[string]Record{}}
 }
 
-// DefaultPath is $NONOGRAMS_PROGRESS or <user config dir>/picross-cli/progress.json.
+// DefaultPath is $NONOGRAMS_PROGRESS, else progress.json in the state folder.
 func DefaultPath() (string, error) {
 	if p := os.Getenv(EnvProgressFile); p != "" {
 		return p, nil
 	}
-	dir, err := os.UserConfigDir()
+	dir, err := stateDir()
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(dir, "picross-cli", "progress.json"), nil
+	return filepath.Join(dir, "progress.json"), nil
+}
+
+// stateDir is $XDG_STATE_HOME/nonograms, or without that variable
+// ~/.local/state/nonograms on Linux and macOS and %LOCALAPPDATA%\nonograms on
+// Windows.
+func stateDir() (string, error) {
+	dir := os.Getenv("XDG_STATE_HOME")
+	if !filepath.IsAbs(dir) {
+		dir = ""
+	}
+	if dir == "" && runtime.GOOS == "windows" {
+		dir = os.Getenv("LOCALAPPDATA")
+	}
+	if dir == "" {
+		home, err := os.UserHomeDir()
+		if err != nil {
+			return "", err
+		}
+		dir = filepath.Join(home, ".local", "state")
+	}
+	return filepath.Join(dir, "nonograms"), nil
+}
+
+// TakeOver copies the progress of upstream's edition, which keeps it in the
+// user's config folder, to path when there is nothing there yet. The old file
+// stays as it is; when it cannot be copied the game starts afresh.
+func TakeOver(path string) {
+	if os.Getenv(EnvProgressFile) != "" {
+		return
+	}
+	if _, err := os.Lstat(path); !errors.Is(err, fs.ErrNotExist) {
+		return
+	}
+	dir, err := os.UserConfigDir()
+	if err != nil {
+		return
+	}
+	data, err := os.ReadFile(filepath.Join(dir, upstreamDir, "progress.json"))
+	if err != nil || os.MkdirAll(filepath.Dir(path), 0o755) != nil {
+		return
+	}
+	os.WriteFile(path, data, 0o600)
 }
 
 // Load reads progress from path. A missing file yields empty progress and no
