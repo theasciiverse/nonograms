@@ -1,7 +1,6 @@
-# Installs a release through av, starts it and solves all
-# puzzles (play-check.py) on the six machines hub's smoke
-# test uses, before the title is in the public catalog. Afterwards hub's own
-# smoke workflow does this. By hand: -f tag=v0.2.0-av.1
+# Installs a release through av, starts it and solves all puzzles
+# (play-check.py) on the six machines hub's smoke test uses, before the title is
+# in the public catalog. Afterwards hub's own smoke workflow does the first part. By hand: -f tag=v0.2.0-av.1
 
 # Started by hand, after a release, from the asciiverse branch.
 
@@ -74,5 +73,3 @@ jobs:
           esac
           tar -xzf "dist/nonograms-$target.tar.gz" -C game
           python asciiverse/play-check.py game/nonograms
-
-# Registered on the default branch, asciiverse.

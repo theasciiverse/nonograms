@@ -4,11 +4,9 @@
 # (hub/catalog/SCHEMA.md, release.source = "github").
 #
 # Tags look like v0.2.0-av.1: upstream's version, then our packaging release.
-# The game is pure Go, so
-# with cgo off one Linux runner cross-builds every target and the Linux
-# binaries are static (named musl, the target av looks for first).
-
-# Runs on such a tag, or by hand with one.
+# The game is pure Go, so with cgo off one Linux runner cross-builds every
+# target and the Linux binaries are static (named musl, the target av looks for
+# first). Runs on such a tag, or by hand with one.
 
 name: asciiverse-release
 
@@ -54,5 +52,3 @@ jobs:
             || gh release create "$TAG" -R "$GITHUB_REPOSITORY" --title "Nonograms $TAG" \
                  --notes "Fourteen hand-drawn picture puzzles by Lazy Ants (github.com/lazy-ants/picross-cli), built for the Asciiverse catalog: one program for Linux, macOS and Windows, on x86-64 and ARM64. MIT license. Changes: see PATCHES.md."
           gh release upload "$TAG" dist/* -R "$GITHUB_REPOSITORY" --clobber
-
-# Registered on the default branch, asciiverse.
