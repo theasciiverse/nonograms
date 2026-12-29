@@ -72,6 +72,7 @@ func run(args []string, stdin *os.File, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stderr, "nonograms: %v\n", err)
 		return 1
 	}
+	defer ui.EnableEscapes(os.Stdout)()
 	st := ui.Style{On: !*noColor && ui.ColorEnabled(os.Getenv, ui.IsTerminal(os.Stdout))}
 
 	switch {

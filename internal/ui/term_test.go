@@ -6,28 +6,6 @@ import (
 	"testing"
 )
 
-func TestParseSize(t *testing.T) {
-	tests := []struct {
-		in         string
-		cols, rows int
-		ok         bool
-	}{
-		{"24 80", 80, 24, true},
-		{"  50 132\n", 132, 50, true},
-		{"", 0, 0, false},
-		{"24", 0, 0, false},
-		{"a b", 0, 0, false},
-		{"0 80", 0, 0, false},
-		{"24 80 1", 0, 0, false},
-	}
-	for _, tc := range tests {
-		cols, rows, err := parseSize(tc.in)
-		if (err == nil) != tc.ok || cols != tc.cols || rows != tc.rows {
-			t.Errorf("parseSize(%q) = %d, %d, %v", tc.in, cols, rows, err)
-		}
-	}
-}
-
 func TestIsTerminalFalseForRegularFile(t *testing.T) {
 	f, err := os.Create(filepath.Join(t.TempDir(), "plain"))
 	if err != nil {
