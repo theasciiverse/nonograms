@@ -2,6 +2,7 @@ package ui
 
 import (
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/lazy-ants/picross-cli/internal/game"
@@ -34,6 +35,7 @@ type Session struct {
 	Message    string
 	Solved     bool
 	NewBest    bool
+	Window     Window
 
 	anchor       *game.Pos
 	confirmReset bool
@@ -206,19 +208,42 @@ func (s *Session) Persist(prog *game.Progress) {
 	s.persisted = true
 }
 
-// Render returns the current screen.
+// Render returns the current screen. A window that is too low for the usual
+// layout gets one without blank lines.
 func (s *Session) Render(st Style) string {
+	cols, rows := s.Window.room()
 	if s.Solved {
-		return SolvedScreen(s.Game.Puzzle, s.Timer.Elapsed(), s.NewBest, st) +
-			"\n" + st.Dim("press enter to go back to the menu") + "\n"
+		return s.Window.fitted(SolvedScreen(s.Game.Puzzle, s.Timer.Elapsed(), s.NewBest, st) +
+			"\n" + st.Dim("press enter to go back to the menu") + "\n")
 	}
-	out := Board(View{
+	view := View{
 		Game: s.Game, Elapsed: s.Timer.Elapsed(),
 		Cursor: s.Cursor, ShowCursor: true, ShowErrors: s.ShowErrors,
-	}, st)
-	if s.anchor != nil {
-		out += fmt.Sprintf("span from row %d, column %d\n", s.anchor.R+1, s.anchor.C+1)
 	}
-	out += "\n" + s.Message + "\n" + st.Dim(helpLine) + "\n"
-	return out
+	board := Board(view, st)
+	message := wrap(s.Message, " ", cols)
+	keys := wrap(helpLine, " · ", cols)
+	lines := strings.Split(keys, "\n")
+	for i := range lines {
+		lines[i] = st.Dim(lines[i])
+	}
+	keys = strings.Join(lines, "\n")
+	span := ""
+	if s.anchor != nil {
+		span = fmt.Sprintf("span from row %d, column %d", s.anchor.R+1, s.anchor.C+1)
+	}
+
+	// Besides the board: a line about the span, a blank one, up to two lines of
+	// message, the keys. Counted in full, so that the layout never jumps.
+	if strings.Count(board, "\n")+4+len(lines) <= rows {
+		if span != "" {
+			board += span + "\n"
+		}
+		return s.Window.fitted(board + "\n" + message + "\n" + keys + "\n")
+	}
+	view.Compact = true
+	if message == "" {
+		message = span
+	}
+	return s.Window.fitted(Board(view, st) + message + "\n" + keys + "\n")
 }

@@ -26,6 +26,8 @@ type View struct {
 	ShowCursor bool
 	// ShowErrors highlights marks that contradict the solution.
 	ShowErrors bool
+	// Compact leaves out the blank lines, for low windows.
+	Compact bool
 }
 
 // crosshairBG is the background of the cursor's row and column.
@@ -128,7 +130,11 @@ func Board(v View, st Style) string {
 	}
 
 	var b strings.Builder
-	fmt.Fprintf(&b, "%s  %dx%d  %s\n\n", st.Bold(p.Title), w, h, game.FormatDuration(v.Elapsed))
+	blank := "\n"
+	if v.Compact {
+		blank = ""
+	}
+	fmt.Fprintf(&b, "%s  %dx%d  %s\n%s", st.Bold(p.Title), w, h, game.FormatDuration(v.Elapsed), blank)
 
 	for line := 0; line < maxH; line++ {
 		b.WriteString(strings.Repeat(" ", leftW+1))
@@ -148,7 +154,7 @@ func Board(v View, st Style) string {
 
 	for r := 0; r < h; r++ {
 		if r > 0 && r%groupSize == 0 {
-			b.WriteByte('\n')
+			b.WriteString(blank)
 		}
 		label := padLeft(rowTexts[r], leftW)
 		label = clueStyle(st, label, g.RowSatisfied(r), v.ShowCursor && r == v.Cursor.R)
@@ -160,7 +166,7 @@ func Board(v View, st Style) string {
 		b.WriteByte('\n')
 	}
 
-	fmt.Fprintf(&b, "\nfilled %d/%d", g.Count(nonogram.Filled), p.Grid.Filled())
+	fmt.Fprintf(&b, "%sfilled %d/%d", blank, g.Count(nonogram.Filled), p.Grid.Filled())
 	if v.ShowCursor {
 		fmt.Fprintf(&b, "   row %d, column %d", v.Cursor.R+1, v.Cursor.C+1)
 	}

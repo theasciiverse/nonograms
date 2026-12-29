@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io"
 	"strings"
+	"time"
 
 	"github.com/lazy-ants/picross-cli/internal/game"
 	"github.com/lazy-ants/picross-cli/internal/nonogram"
@@ -15,6 +16,8 @@ type Menu struct {
 	Entries  []puzzles.Entry
 	Progress *game.Progress
 	Cursor   int
+	Window   Window
+	Redraw   <-chan time.Time // when to draw again without a key
 }
 
 // Handle applies a key. choice is the index of the chosen puzzle, or -1.
@@ -47,7 +50,8 @@ func (m *Menu) status(e puzzles.Entry, st Style) string {
 	return ""
 }
 
-// Render draws the list and, for a solved puzzle under the cursor, its picture.
+// Render draws the list and, for a solved puzzle under the cursor, its picture:
+// beside the list in a window that is wide enough, otherwise below it.
 func (m *Menu) Render(st Style) string {
 	var b strings.Builder
 	solved := 0
@@ -68,11 +72,35 @@ func (m *Menu) Render(st Style) string {
 		}
 		b.WriteString(line + "\n")
 	}
+	keys := "\n" + st.Dim("↑/↓ select · enter play · q quit") + "\n"
 	if sel := m.Entries[m.Cursor]; m.Progress.Solved(sel.Slug) {
-		b.WriteString("\n" + Picture(sel.Puzzle, st))
+		picture := Picture(sel.Puzzle, st)
+		cols, rows := m.Window.room()
+		if m.Window != nil && listWidth+2*sel.Width() <= cols {
+			return m.Window.fitted(beside(b.String(), picture) + keys)
+		}
+		if below := b.String() + "\n" + picture + keys; strings.Count(below, "\n") <= rows {
+			return below
+		}
 	}
-	b.WriteString("\n" + st.Dim("↑/↓ select · enter play · q quit") + "\n")
-	return b.String()
+	return m.Window.fitted(b.String() + keys)
+}
+
+// listWidth is the column where a picture beside the list starts.
+const listWidth = 44
+
+// beside puts the picture to the right of the list, below its heading.
+func beside(list, picture string) string {
+	lines := strings.Split(strings.TrimRight(list, "\n"), "\n")
+	for i, row := range strings.Split(strings.TrimRight(picture, "\n"), "\n") {
+		at := i + 2
+		for at >= len(lines) {
+			lines = append(lines, "")
+		}
+		width, _ := extent(lines[at])
+		lines[at] += strings.Repeat(" ", max(listWidth-width, 0)) + row
+	}
+	return strings.Join(lines, "\n") + "\n"
 }
 
 // Loop shows the menu until a puzzle is chosen (its index) or the player
@@ -82,14 +110,17 @@ func (m *Menu) Loop(keys <-chan Key, out io.Writer, st Style) (int, error) {
 		if _, err := io.WriteString(out, Frame(m.Render(st))); err != nil {
 			return -1, err
 		}
-		k, ok := <-keys
-		if !ok {
-			return -1, nil
-		}
-		if choice, quit := m.Handle(k); quit {
-			return -1, nil
-		} else if choice >= 0 {
-			return choice, nil
+		select {
+		case k, ok := <-keys:
+			if !ok {
+				return -1, nil
+			}
+			if choice, quit := m.Handle(k); quit {
+				return -1, nil
+			} else if choice >= 0 {
+				return choice, nil
+			}
+		case <-m.Redraw:
 		}
 	}
 }

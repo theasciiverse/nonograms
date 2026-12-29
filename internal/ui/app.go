@@ -21,6 +21,8 @@ type Options struct {
 	Start int
 	Style Style
 	Now   func() time.Time // nil means time.Now
+
+	Window Window // the terminal's size; Run sets it
 }
 
 // Run takes over the terminal behind in/out: raw mode, alternate screen, the
@@ -34,15 +36,14 @@ func Run(in *os.File, out io.Writer, opt Options) error {
 	fmt.Fprint(out, EnterScreen)
 	defer fmt.Fprint(out, LeaveScreen)
 
-	ticker := time.NewTicker(time.Second)
-	defer ticker.Stop()
-	return runScreens(ReadKeys(in), ticker.C, out, opt)
+	opt.Window = windowOf(out)
+	return runScreens(ReadKeys(in), redraws(opt.Window), out, opt)
 }
 
 // runScreens is Run without the terminal: it only talks to channels and a
 // writer, which keeps the navigation logic testable.
 func runScreens(keys <-chan Key, ticks <-chan time.Time, out io.Writer, opt Options) error {
-	menu := &Menu{Entries: opt.Entries, Progress: opt.Progress}
+	menu := &Menu{Entries: opt.Entries, Progress: opt.Progress, Window: opt.Window, Redraw: ticks}
 	var saveErr error
 	save := func(s *Session) {
 		s.Persist(opt.Progress)
@@ -69,6 +70,7 @@ func runScreens(keys <-chan Key, ticks <-chan time.Time, out io.Writer, opt Opti
 
 		e := opt.Entries[idx]
 		s := NewSession(e.Puzzle, e.Slug, opt.Now)
+		s.Window = opt.Window
 		if b, elapsed, ok := opt.Progress.SavedBoard(e.Slug, e.Height(), e.Width()); ok {
 			s.Resume(b, elapsed) // a stale board of another shape was already filtered out
 		}
