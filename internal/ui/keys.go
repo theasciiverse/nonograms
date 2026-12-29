@@ -25,6 +25,7 @@ const (
 	KeyEsc
 	KeyMenu // q
 	KeyQuit // ctrl-c
+	KeyHelp // ?
 )
 
 // ReadKey blocks until one key press is available and decodes it. Unknown
@@ -68,6 +69,8 @@ func ReadKey(r *bufio.Reader) (Key, error) {
 		return KeyEnter, nil
 	case 'q', 'Q':
 		return KeyMenu, nil
+	case '?':
+		return KeyHelp, nil
 	case 0x03:
 		return KeyQuit, nil
 	}

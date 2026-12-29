@@ -50,6 +50,9 @@ func TestEverythingFitsTheSmallestWindow(t *testing.T) {
 		check("the list", m.Render(Style{}))
 	}
 	t.Logf("smallest window %dx%d", needCols, needRows)
+	m.Handle(KeyHelp)
+	check("the rules", m.Render(Style{}))
+	m.Handle(KeyHelp)
 	m.Window = sized(80, 24)
 	for m.Cursor = range entries {
 		if screen := m.Render(Style{}); strings.Count(screen, "██") != entries[m.Cursor].Grid.Filled() {
@@ -82,5 +85,22 @@ func TestASmallWindowSaysSo(t *testing.T) {
 func TestWrap(t *testing.T) {
 	if got := wrap("one two three", " ", 7); got != "one two\nthree" {
 		t.Fatalf("%q", got)
+	}
+}
+
+func TestTheRulesStopTheClock(t *testing.T) {
+	s, clk := newSession(t)
+	press(s, KeyHelp)
+	clk.advance(time.Minute)
+	if !strings.Contains(s.Render(Style{}), "How to play") {
+		t.Fatal("no rules")
+	}
+	press(s, KeyFill) // only closes the page
+	if s.Game.Count(1) != 0 || s.Timer.Elapsed() != 0 || !s.Timer.Running() {
+		t.Fatalf("board or clock changed: %v", s.Timer.Elapsed())
+	}
+	press(s, KeyHelp)
+	if s.Handle(KeyQuit) != ActionQuit {
+		t.Fatal("ctrl-c does not quit from the rules")
 	}
 }

@@ -18,11 +18,19 @@ type Menu struct {
 	Cursor   int
 	Window   Window
 	Redraw   <-chan time.Time // when to draw again without a key
+
+	rules bool // the page of rules is shown
 }
 
 // Handle applies a key. choice is the index of the chosen puzzle, or -1.
 func (m *Menu) Handle(k Key) (choice int, quit bool) {
+	if m.rules && k != KeyQuit {
+		m.rules = false
+		return -1, false
+	}
 	switch k {
+	case KeyHelp:
+		m.rules = true
 	case KeyUp:
 		m.Cursor = max(m.Cursor-1, 0)
 	case KeyDown:
@@ -53,6 +61,9 @@ func (m *Menu) status(e puzzles.Entry, st Style) string {
 // Render draws the list and, for a solved puzzle under the cursor, its picture:
 // beside the list in a window that is wide enough, otherwise below it.
 func (m *Menu) Render(st Style) string {
+	if m.rules {
+		return rulesScreen(m.Window, st)
+	}
 	var b strings.Builder
 	solved := 0
 	titleW := 0
@@ -72,7 +83,7 @@ func (m *Menu) Render(st Style) string {
 		}
 		b.WriteString(line + "\n")
 	}
-	keys := "\n" + st.Dim("↑/↓ select · enter play · q quit") + "\n"
+	keys := "\n" + st.Dim("↑/↓ select · enter play · ? rules · q quit") + "\n"
 	if sel := m.Entries[m.Cursor]; m.Progress.Solved(sel.Slug) {
 		picture := Picture(sel.Puzzle, st)
 		cols, rows := m.Window.room()

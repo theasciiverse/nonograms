@@ -21,7 +21,7 @@ const (
 	ActionQuit
 )
 
-const helpLine = "arrows/WASD move · space fill · x mark · c clear · v span · h hint · e errors · u/y undo/redo · q menu"
+const helpLine = "arrows/WASD move · space fill · x mark · c clear · v span · h hint · e errors · u/y undo/redo · ? rules · q menu"
 
 // Session is one puzzle being played: the game, its clock and the UI state
 // (cursor, pending span anchor, messages). Handle and Render are pure with
@@ -40,6 +40,7 @@ type Session struct {
 	anchor       *game.Pos
 	confirmReset bool
 	persisted    bool
+	rules        bool // the page of rules is shown and the clock stands still
 }
 
 // NewSession starts a puzzle; the clock starts immediately. A nil clock means time.Now.
@@ -61,6 +62,11 @@ func (s *Session) Resume(b nonogram.Board, elapsed time.Duration) error {
 
 // Handle applies one key press.
 func (s *Session) Handle(k Key) Action {
+	if s.rules && k != KeyQuit {
+		s.rules = false
+		s.Timer.Start()
+		return ActionNone
+	}
 	if k != KeyReset {
 		s.confirmReset = false
 	}
@@ -79,6 +85,9 @@ func (s *Session) Handle(k Key) Action {
 
 	s.Message = ""
 	switch k {
+	case KeyHelp:
+		s.rules = true
+		s.Timer.Pause()
 	case KeyEsc:
 		if s.anchor == nil {
 			return ActionMenu
@@ -211,6 +220,9 @@ func (s *Session) Persist(prog *game.Progress) {
 // Render returns the current screen. A window that is too low for the usual
 // layout gets one without blank lines.
 func (s *Session) Render(st Style) string {
+	if s.rules {
+		return rulesScreen(s.Window, st)
+	}
 	cols, rows := s.Window.room()
 	if s.Solved {
 		return s.Window.fitted(SolvedScreen(s.Game.Puzzle, s.Timer.Elapsed(), s.NewBest, st) +
