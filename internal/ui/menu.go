@@ -126,7 +126,9 @@ func (m *Menu) Loop(keys <-chan Key, out io.Writer, st Style) (int, error) {
 			if !ok {
 				return -1, nil
 			}
-			if choice, quit := m.Handle(k); quit {
+			choice, quit := m.Handle(k)
+			session.Debug("key", "name", k, "list", m.Cursor)
+			if quit {
 				return -1, nil
 			} else if choice >= 0 {
 				return choice, nil

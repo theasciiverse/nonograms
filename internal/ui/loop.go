@@ -5,6 +5,8 @@ import (
 	"io"
 	"strings"
 	"time"
+
+	"github.com/lazy-ants/picross-cli/internal/nonogram"
 )
 
 // Frame turns a screen into terminal output for raw mode: cursor home, each
@@ -49,6 +51,9 @@ func PlayLoop(s *Session, keys <-chan Key, ticks <-chan time.Time, out io.Writer
 	wasSolved := s.Solved
 	for {
 		if _, err := io.WriteString(out, Frame(s.Render(st))); err != nil {
+			if save != nil { // the terminal is gone, the board is not
+				save(s)
+			}
 			return ActionQuit, err
 		}
 		select {
@@ -60,6 +65,9 @@ func PlayLoop(s *Session, keys <-chan Key, ticks <-chan time.Time, out io.Writer
 				return ActionQuit, nil
 			}
 			action := s.Handle(k)
+			session.Debug("key", "name", k, "row", s.Cursor.R, "col", s.Cursor.C,
+				"filled", s.Game.Count(nonogram.Filled), "marked", s.Game.Count(nonogram.Empty),
+				"mistakes", len(s.Game.Mistakes()), "solved", s.Solved, "message", s.Message)
 			if save != nil && (action != ActionNone || (s.Solved && !wasSolved)) {
 				save(s)
 			}
