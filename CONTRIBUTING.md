@@ -26,7 +26,7 @@ Bug reports and new puzzles are welcome.
 2. Check it:
 
    ```sh
-   picross -check my-puzzle.txt
+   nonograms -check my-puzzle.txt
    ```
 
    The solver tries every possibility. Exit code `0` means the clues have exactly one

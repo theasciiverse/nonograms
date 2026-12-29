@@ -13,7 +13,7 @@ import (
 )
 
 // EnvProgressFile overrides where progress is stored.
-const EnvProgressFile = "PICROSS_PROGRESS"
+const EnvProgressFile = "NONOGRAMS_PROGRESS"
 
 const progressVersion = 1
 
@@ -53,7 +53,7 @@ func NewProgress() *Progress {
 	return &Progress{Version: progressVersion, Puzzles: map[string]Record{}}
 }
 
-// DefaultPath is $PICROSS_PROGRESS or <user config dir>/picross-cli/progress.json.
+// DefaultPath is $NONOGRAMS_PROGRESS or <user config dir>/picross-cli/progress.json.
 func DefaultPath() (string, error) {
 	if p := os.Getenv(EnvProgressFile); p != "" {
 		return p, nil

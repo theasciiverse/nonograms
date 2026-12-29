@@ -58,7 +58,7 @@ func (m *Menu) Render(st Style) string {
 			solved++
 		}
 	}
-	fmt.Fprintf(&b, "%s  %d/%d solved\n\n", st.Bold("picross"), solved, len(m.Entries))
+	fmt.Fprintf(&b, "%s  %d/%d solved\n\n", st.Bold("Nonograms"), solved, len(m.Entries))
 	for i, e := range m.Entries {
 		line := fmt.Sprintf("%02d  %-*s  %2dx%-2d  %s", e.ID, titleW, e.Title, e.Width(), e.Height(), m.status(e, st))
 		if i == m.Cursor {

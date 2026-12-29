@@ -22,12 +22,12 @@ const (
 func runCheck(path string, stdout, stderr io.Writer) int {
 	data, err := os.ReadFile(path)
 	if err != nil {
-		fmt.Fprintf(stderr, "picross: %v\n", err)
+		fmt.Fprintf(stderr, "nonograms: %v\n", err)
 		return exitInvalid
 	}
 	p, err := nonogram.Parse(string(data))
 	if err != nil {
-		fmt.Fprintf(stderr, "picross: %s: %v\n", path, err)
+		fmt.Fprintf(stderr, "nonograms: %s: %v\n", path, err)
 		return exitInvalid
 	}
 	fmt.Fprintf(stdout, "%s: %q %dx%d, %d filled squares\n", path, p.Title, p.Width(), p.Height(), p.Grid.Filled())
@@ -44,7 +44,7 @@ func runCheck(path string, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stdout, "AMBIGUOUS: %v\n", err)
 		return exitAmbiguous
 	default:
-		fmt.Fprintf(stderr, "picross: %v\n", err)
+		fmt.Fprintf(stderr, "nonograms: %v\n", err)
 		return exitInvalid
 	}
 }

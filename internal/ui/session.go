@@ -82,7 +82,7 @@ func (s *Session) Handle(k Key) Action {
 			return ActionMenu
 		}
 		s.anchor = nil
-		s.Message = "span cancelled"
+		s.Message = "span canceled"
 	case KeyUp, KeyDown, KeyLeft, KeyRight:
 		s.move(k)
 	case KeyFill:
@@ -94,7 +94,7 @@ func (s *Session) Handle(k Key) Action {
 	case KeyAnchor:
 		if s.anchor != nil {
 			s.anchor = nil
-			s.Message = "span cancelled"
+			s.Message = "span canceled"
 		} else {
 			a := s.Cursor
 			s.anchor = &a

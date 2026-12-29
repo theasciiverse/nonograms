@@ -1,4 +1,6 @@
 /bin/
+/out/
+__pycache__/
 /dist/
 *.test
 *.out

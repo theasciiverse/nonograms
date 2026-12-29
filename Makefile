@@ -1,9 +1,9 @@
-BIN := bin/picross
+BIN := bin/nonograms
 
 .PHONY: build test vet fmt run clean check
 
 build:
-	go build -o $(BIN) ./cmd/picross
+	go build -o $(BIN) ./cmd/nonograms
 
 test:
 	go test -race ./...
@@ -20,7 +20,7 @@ check:
 	$(MAKE) vet test
 
 run:
-	go run ./cmd/picross
+	go run ./cmd/nonograms
 
 clean:
 	go clean
