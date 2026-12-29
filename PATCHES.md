@@ -20,8 +20,8 @@ pictures, the solver, the hints and the way it plays are upstream's.
   `%LOCALAPPDATA%\nonograms`), not in the config folder. Progress of upstream's
   edition is copied once.
 - **Window size** (`internal/ui/window.go`, new; `menu.go`, `render.go`,
-  `session.go`): the line of keys is 101 columns long and broke anywhere in a
-  smaller window, and the list with a solved picture below it needed 34 rows. Keys
+  `session.go`): the line of keys is 102 columns long and broke anywhere in a
+  smaller window, and the list with a solved picture below it needed 33 rows. Keys
   and messages now break between words, the picture stands beside the list, low
   windows get a board without blank lines, the screen is drawn again when the
   window changes, and a window that is too small says so. Everything fits 60x23.
