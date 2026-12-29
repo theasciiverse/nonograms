@@ -1,110 +1,91 @@
-# picross-cli
+# Nonograms
 
-[![ci](https://github.com/lazy-ants/picross-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/lazy-ants/picross-cli/actions/workflows/ci.yml)
+Fourteen little pictures, each hidden in an empty grid. The numbers along the
+edge say which squares to fill; fill the right ones and a cat looks back at you.
+Every picture was drawn by hand, and every one has exactly one solution.
 
-Nonograms (a.k.a. Picross) in your terminal. Fill the grid using only the numbers
-on the edges and a hidden picture appears. No graphics, no dependencies, one static binary.
+    Coffee  7x5  1:34
 
-<p align="center">
-  <img src="docs/demo.gif" alt="Solving the Ghost puzzle cell by cell until the picture appears" width="85%">
-</p>
+               1  1  1      1
+            4  1  1  1  4   1  3
+        5  ██ ██ ██ ██ ██   ×  ×
+      1 3  ██  ×  ×  × ██  ██ ██
+    1 1 1  ██  ×  ×  × ██   × ██
+      1 3   ·  ·  ·  ·  ·   ·  ·
+        3   ·  ·  ·  ·  ·   ·  ·
 
-<p align="center"><em>Demo: replaying the stored solution of the Ghost puzzle.</em></p>
-
-<p align="center">
-  <img src="docs/screenshot-playing.svg" alt="Solving the Sailboat puzzle with the crosshair cursor" width="48%">
-  <img src="docs/screenshot-solved.svg" alt="The finished picture and the personal best banner" width="48%">
-</p>
-
-```
-Coffee  7x5  1:34
-
-           1  1  1      1   
-        4  1  1  1  4   1  3
-    5  ██ ██ ██ ██ ██   ×  ×
-  1 3  ██  ×  ×  × ██  ██ ██
-1 1 1  ██  ×  ×  × ██   × ██
-  1 3   ·  ·[ ·  ·  ·   ·  ·
-    3   ·  ·  ·  ·  ·   ·  ·
-
-filled 12/19   row 4, column 3
-```
-
-## Rules
-
-- Each number is a run of consecutive filled squares in that row or column.
-- Several numbers mean several runs, in that order, separated by at least one empty square.
-- `0` means the line is empty.
-- Every bundled puzzle has **exactly one** solution, proven by the solver in the test suite,
-  so you never need to guess: there is always a line of pure logic to the next square.
-
-## Install
-
-```sh
-go install github.com/lazy-ants/picross-cli/cmd/picross@latest
-```
-
-or from a checkout:
-
-```sh
-make build        # writes bin/picross
-make run
-```
-
-Requires Go 1.22+ and a Unix-like terminal (`stty` is used for raw input).
+This is the Asciiverse edition: `PATCHES.md` lists what it changes. The game is
+by Lazy Ants, from https://github.com/lazy-ants/picross-cli
 
 ## Play
 
-```sh
-picross              # menu with all puzzles
-picross -puzzle 7    # jump straight into puzzle 7
-picross -file my.txt # play your own puzzle
-picross -list        # list puzzles, marking the ones you solved
-picross -solve 7     # print the solution (spoilers!)
-```
+    av install nonograms
+    av play nonograms
 
-| Key | Action |
+It runs on Linux, macOS and Windows, in a window of **60x23 or larger**. It is
+one small program: a release archive from this repository works on its own.
+
+## The rules
+
+- A number is a run of filled squares, side by side, in that row or column.
+- Several numbers are several runs, in that order, with at least one empty square
+  between them.
+- `0` is a line without a filled square.
+
+## Keys
+
+| Key | |
 | --- | --- |
-| arrows / `WASD` | move the cursor |
-| `space` / `z` | fill a square (again to clear it) |
-| `x` | mark a square as empty |
-| `c` / `backspace` | clear a square |
-| `v` | start a span; move along a row or column and press fill, mark or clear to paint the whole stretch as one undo step |
-| `h` | hint: fixes a wrong mark, otherwise explains and fills a square that logic proves |
-| `e` | highlight wrong marks |
-| `u` / `y` | undo / redo |
-| `R` (twice) | clear the board |
-| `q` / `esc` | back to the menu, `ctrl-c` quits |
+| Arrows or `W` `A` `S` `D` | Move the cursor |
+| `Space` or `Z` | Fill a square; again clears it |
+| `X` | Mark a square that stays empty |
+| `C` or `Backspace` | Clear a square |
+| `V` | Start a span: move along the row or column, then fill, mark or clear all of it |
+| `H` | A hint: puts a mistake right, or finds a square and says which line proves it |
+| `E` | Show mistakes, or hide them |
+| `U`, `Y` | Undo, redo |
+| `R` twice | Clear the board |
+| `?` | The rules and the keys |
+| `Q` or `Esc` | Back to the list |
+| `Ctrl+C` | Quit |
 
-The row and column under the cursor are highlighted, and a clue turns dim once its line
-matches. Progress, unfinished boards and best times are saved to
-`<user config dir>/picross-cli/progress.json` (override with `-progress-file` or `PICROSS_PROGRESS`).
-A damaged progress file is kept as `progress.json.corrupt` instead of being overwritten.
-Colours follow [`NO_COLOR`](https://no-color.org) and can be switched off with `-no-color`.
+You can leave a board half done; it waits for you. Boards and best times are kept
+in `$XDG_STATE_HOME/nonograms` or `~/.local/state/nonograms` (Windows:
+`%LOCALAPPDATA%\nonograms`).
 
-## Adding puzzles
+## Options
 
-Puzzles are plain text files in `internal/puzzles/data`. See [CONTRIBUTING.md](CONTRIBUTING.md);
-`picross -check my-puzzle.txt` proves that your puzzle has a unique solution, and
-`picross -file my-puzzle.txt` plays it without rebuilding. Ambiguous puzzles are refused. Progress is
-saved by the puzzle's clues, so renaming the file keeps it.
+    nonograms -puzzle 9       start on a puzzle
+    nonograms -list           the puzzles, and which ones you have solved
+    nonograms -solve 9        the picture, if you give up
+    nonograms -file my.txt    play a puzzle of your own
+    nonograms -check my.txt   does it have exactly one solution?
+    nonograms -no-color       no colors; NO_COLOR=1 does the same
 
-## Layout
+`LOG_LEVEL=info nonograms 2>nonograms.log` logs what happens, `debug` every key
+too.
 
-| Package | Role |
-| --- | --- |
-| `internal/nonogram` | clues, line solver, constraint propagation, backtracking, uniqueness proof, puzzle format |
-| `internal/game` | board state, undo/redo, hints, mistakes, timer, saved progress |
-| `internal/ui` | raw terminal, key decoding, rendering, session loop, menu |
-| `internal/puzzles` | embedded puzzle pack |
-| `cmd/picross` | command line |
+## Your own pictures
 
-## Development
+A puzzle is a text file: a title, a color, `---`, and the picture.
 
-```sh
-make check    # gofmt, go vet, go test -race
-```
+    title: Heart
+    color: red
+    ---
+    .#.#.
+    #####
+    #####
+    .###.
+    ..#..
 
-## License
+`#` is a filled square, `.` an empty one; the game works out the numbers. Colors
+are red, orange, yellow, green, cyan, blue, purple, magenta, pink, brown, gray and
+white. A picture whose numbers allow a second one is refused, and `-check` says
+where the two differ. More in `CONTRIBUTING.md`.
 
-MIT © Lazy Ants
+## Building
+
+With [Go](https://go.dev/) 1.26 or newer: `go build -o out/nonograms ./cmd/nonograms`.
+`go test ./...` runs the tests.
+
+MIT, see `LICENSE`.
